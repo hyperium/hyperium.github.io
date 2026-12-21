@@ -1,63 +1,121 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     {% include head.html %}
   </head>
   <body id="hyper" class="hyper-home">
     {% include header.html %}
-    <section class="hyper-pageheader">
-      <div class="container">
-        <h1>hyper</h1>
-        <p>A protective and efficient HTTP library for all.</p>
-        <p><a href="/guides/1" class="btn hyper-getstarted">Get Started</a></p>
-      </div>
-    </section>
-    <section class="container">
-      <div class="row">
-        <div class="col-md-6 mb-md-5">
-          <h3>The HTTP implementation for Rust</h3>
-          <ul>
-              <li>A <strong>Client</strong> for talking to web services.</li>
-              <li>A <strong>Server</strong> for building those web services.</li>
-              <li>Blazing <strong>fast</strong><a href="https://www.techempower.com/benchmarks/#section=data-r18&hw=ph&test=plaintext">*</a> thanks to Rust.</li>
-              <li>High <strong>concurrency</strong> with non-blocking sockets.</li>
-              <li>HTTP/1 and <strong>HTTP/2</strong> support.</li>
-          </ul>
+    <main>
+      <header class="hyper-pageheader">
+        <div class="container">
+          <h1>hyper</h1>
+          <p class="tagline">A protective and efficient HTTP library for all.</p>
+          <p>Use hyper’s low-level HTTP/* APIs to build
+            async clients, servers, and proxies in Rust.</p>
+          <div class="d-flex flex-wrap gap-3 justify-content-center">
+            <a href="/guides/1/" class="btn hyper-getstarted">Get started</a>
+            <a href="{{ site.hyper_docs_url }}" class="btn btn-outline-dark">API documentation</a>
+          </div>
         </div>
-        <div class="col-md-6 mb-md-5">
-          <h3>Latest: 1.0 is out!</h3>
-          <p><a href="https://seanmonstar.com/blog/hyper-v1">hyper v1.0 is here!</a></p>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col-md-6 col-lg-4 mb-md-5">
-          <h3>Open</h3>
-          <p>hyper is open source, always. The success of hyper depends on the health of the community building and using it. All contributions are in the open.</p>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-md-5">
-          <h3>Correct</h3>
-          <p>hyper is a memory safe and robust implementation of the HTTP specification. It is durable to the “real world”. Where feasible, hyper enforces correct usage.</p>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-md-5">
-          <h3>Fast</h3>
-          <p>A fast experience delights users. A faster network library means a faster application, resulting in delighting our users’ users. Whether with one request, or millions.</p>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-md-5">
-          <h3>HTTP/*</h3>
-          <p>hyper is specifically focused on HTTP. Support for HTTP/1 and HTTP/2, with HTTP/3 in the works.</p>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-md-5">
-          <h3>Flexible</h3>
-          <p>hyper enables as many usecases as possible. It has no opinion on application structure, and makes few assumptions about its environment.</p>
-        </div>
-        <div class="col-md-6 col-lg-4 mb-md-5">
-          <h3>Understandable</h3>
-          <p>hyper is no more complicated than it has to be. HTTP is not simple. It may not be as “easy” as 1-line to do everything, but it shouldn’t be “hard” to find the answers.</p>
-        </div>
-      </div>
-    </section>
+      </header>
 
+      <div class="container py-3">
+        <section class="row align-items-center gy-3 py-4">
+          <div class="col-lg-5">
+            <h2>Start with a request and a response</h2>
+            <p>A hyper service takes a request and returns a response. Here, every visitor gets the same greeting. hyper handles the HTTP framing.</p>
+            <a href="/guides/1/server/hello-world/">Build a Hello World server →</a>
+          </div>
+          <div class="col-lg-7">
+{% highlight rust %}
+async fn hello(
+    _: Request<Incoming>,
+) -> Result<Response<Full<Bytes>>, Infallible> {
+    let body = Full::new(Bytes::from("Hello, World!"));
+    Ok(Response::new(body))
+}
+{% endhighlight %}
+          </div>
+        </section>
+        <section class="row align-items-center gy-3 py-4 border-top">
+          <div class="col-lg-5">
+            <h2>Stream data as it arrives</h2>
+            <p>Swap the greeting for the incoming request body. Now the server can start echoing an upload before the last byte arrives.</p>
+            <a href="/guides/1/server/echo/">Build an echo server →</a>
+          </div>
+          <div class="col-lg-7">
+{% highlight rust %}
+async fn echo(
+    req: Request<Incoming>,
+) -> Result<Response<Incoming>, Infallible> {
+    Ok(Response::new(req.into_body()))
+}
+{% endhighlight %}
+          </div>
+        </section>
+        <section class="row align-items-center gy-3 py-4 border-top">
+          <div class="col-lg-5">
+            <h2>Combine clients and servers</h2>
+            <p>A client receives the same kind of streaming body. With a request prepared for an upstream server and a ready HTTP/1 connection, the core of a proxy is a single call.</p>
+            <a href="/guides/1/client/basic/">Open a client connection →</a>
+          </div>
+          <div class="col-lg-7">
+{% highlight rust %}
+async fn forward(
+    upstream: &mut SendRequest<Incoming>,
+    req: Request<Incoming>,
+) -> Result<Response<Incoming>, hyper::Error> {
+    upstream.send_request(req).await
+}
+{% endhighlight %}
+          </div>
+        </section>
+      </div>
+
+      <section class="benefits py-4">
+        <div class="container">
+          <h2>Bring your own runtime and transport</h2>
+          <p class="mb-0">You decide how to open connections, negotiate TLS, and schedule async work.
+            Give hyper a transport that implements the relevant <code>hyper::rt</code> traits,
+            and it handles the HTTP protocol.</p>
+        </div>
+      </section>
+
+      <section class="container py-5">
+        <h2>Explore the ecosystem</h2>
+        <p>For a higher-level client, try <a href="https://docs.rs/reqwest/">reqwest</a>.
+          For a web framework with routing, try <a href="https://docs.rs/axum/">axum</a>.
+          If you’re building directly with hyper, these crates can help.</p>
+        <dl class="row gy-3 mt-1">
+          <dt class="col-sm-3"><a href="{{ site.hyper_util_url }}">hyper-util</a></dt>
+          <dd class="col-sm-9">Tokio adapters and a client with connection pooling</dd>
+          <dt class="col-sm-3"><a href="{{ site.http_docs_url }}">http</a></dt>
+          <dd class="col-sm-9">Shared types for requests, responses, headers, and URIs</dd>
+          <dt class="col-sm-3"><a href="{{ site.http_body_util_url }}">http-body-util</a></dt>
+          <dd class="col-sm-9">Helpers for creating, transforming, and collecting bodies</dd>
+          <dt class="col-sm-3"><a href="https://docs.rs/tower/">tower</a></dt>
+          <dd class="col-sm-9">Middleware for timeouts, retries, and rate limits</dd>
+        </dl>
+      </section>
+
+      <section class="benefits text-center py-4">
+        <div class="container">
+          <h2>Get started with hyper</h2>
+          <p>Follow a guide to build your first Rust client or server.</p>
+          <div class="d-flex flex-wrap gap-3 justify-content-center">
+            <a href="/guides/1/client/basic/" class="btn btn-primary">Build a client</a>
+            <a href="/guides/1/server/hello-world/" class="btn btn-primary">Build a server</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="container pt-5">
+        <h2>Built in the open</h2>
+        <p>Help improve a guide, reproduce a bug, or propose a change to hyper.</p>
+        <a class="me-3" href="/contrib/">Contributing guide</a>
+        <a href="/contrib/tenets/">Project tenets</a>
+      </section>
+    </main>
     {% include footer.html %}
   </body>
 </html>
-

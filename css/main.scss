@@ -131,38 +131,58 @@ blockquote > :last-child {
     padding: 4rem 0;
 }
 
-.hyper-home .hyper-pageheader {
-    text-align: center;
-    padding-top: 8rem;
-    padding-bottom: 6rem;
-}
+.hyper-home {
+    .hyper-pageheader {
+        text-align: center;
+        margin-bottom: 0;
 
-.hyper-home .hyper-pageheader h1 {
-    font-size: clamp(3rem, 8vw, 5rem);
-    letter-spacing: -0.04em;
-    margin: 2rem 0;
-}
-.hyper-home .hyper-pageheader p {
-    font-size: clamp(1.25rem, 4vw, 2rem);
-    margin: 2rem 0;
-}
+        h1 {
+            font-size: clamp(3rem, 8vw, 5rem);
+            letter-spacing: -0.04em;
+        }
 
-.hyper-home .hyper-pageheader .hyper-getstarted {
-    background: none;
-    border: 1px solid $text-color;
-    color: $text-color;
-    font-size: 1.25rem;
-    padding: 1rem 2rem;
-}
+        p {
+            font-size: 1.125rem;
+            max-width: 38rem;
+            margin: 0 auto 1.75rem;
+        }
 
-.hyper-home .hyper-pageheader .hyper-getstarted:hover {
-    background: #fff;
-    border-color: #fff;
-    color: $text-color;
-}
+        .tagline {
+            font-size: clamp(1.25rem, 4vw, 2rem);
+            max-width: none;
+            margin-bottom: 0.75rem;
+        }
 
-.hyper-home .hyper-pageheader .hyper-getstarted:focus-visible {
-    outline-color: $text-color;
+        .btn {
+            padding: 0.75rem 1.5rem;
+        }
+
+        .hyper-getstarted {
+            background: $text-color;
+            color: white;
+
+            &:hover, &:focus-visible {
+                background: white;
+                color: $text-color;
+            }
+        }
+    }
+
+    .benefits {
+        background: $surface-color;
+    }
+
+    h2 {
+        font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+    }
+
+    .highlight .nf, .highlight .s {
+        color: #984500;
+    }
+
+    figure.highlight, .highlight pre {
+        margin: 0;
+    }
 }
 
 .btn.btn-primary {
@@ -264,10 +284,6 @@ blockquote > :last-child {
 .hyper-content img {
     height: auto;
     max-width: 100%;
-}
-
-.hyper-home h3 {
-    color: $primary-color;
 }
 
 // table of contents

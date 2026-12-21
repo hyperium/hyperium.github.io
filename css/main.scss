@@ -168,8 +168,27 @@ blockquote > :last-child {
         }
     }
 
-    .benefits {
+    .production, .benefits {
         background: $surface-color;
+    }
+
+    .production {
+        h2 {
+            font-size: clamp(1.2rem, 2vw, 1.5rem);
+            font-weight: 400;
+            color: $muted-text-color;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.375rem;
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            font-weight: 700;
+            color: black;
+            opacity: 0.72;
+        }
     }
 
     h2 {

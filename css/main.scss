@@ -132,6 +132,19 @@ blockquote > :last-child {
 }
 
 .hyper-home {
+    main > :not(.hyper-pageheader) {
+        max-width: 61rem;
+        margin-inline: auto;
+    }
+
+    main > section p {
+        max-width: 70ch;
+    }
+
+    .text-center p {
+        margin-inline: auto;
+    }
+
     .hyper-pageheader {
         text-align: center;
         margin-bottom: 0;
@@ -142,13 +155,15 @@ blockquote > :last-child {
         }
 
         p {
-            font-size: 1.125rem;
-            max-width: 38rem;
+            font-size: 1rem;
+            max-width: 33rem;
             margin: 0 auto 1.75rem;
         }
 
         .tagline {
-            font-size: clamp(1.25rem, 4vw, 2rem);
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            font-weight: 600;
+            line-height: 1.25;
             max-width: none;
             margin-bottom: 0.75rem;
         }
@@ -179,14 +194,20 @@ blockquote > :last-child {
             color: $muted-text-color;
         }
 
-        li {
-            display: flex;
+        ul {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             align-items: center;
-            justify-content: center;
-            gap: 0.375rem;
-            font-size: clamp(1rem, 2vw, 1.25rem);
-            font-weight: 700;
-            color: black;
+            row-gap: 1rem;
+            max-width: 42rem;
+            margin: 1.5rem auto 0;
+
+            @media (min-width: 576px) {
+                grid-template-columns: repeat(6, 1fr);
+            }
+        }
+
+        li {
             opacity: 0.72;
         }
     }

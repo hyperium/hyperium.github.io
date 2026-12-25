@@ -1,4 +1,7 @@
-
+{% if topic.anchor and topic.guides == empty %}
+  {% assign topic_url = topic.path | prepend: "/guides/1" | append: "/" %}
+  <a class="guide-link" href="{{ topic_url }}"{% if page.url == topic_url %} aria-current="page"{% endif %}>{{ topic.title }}</a>
+{% else %}
 <section class="guide-topic">
   <h4 class="guide-topic-title">
       {% if topic.anchor %}<a href="{{ topic.path | prepend:"/guides/1" | append:"/" }}">{% endif %}
@@ -27,3 +30,4 @@
   {% endif %}
   </ul>
 </section>
+{% endif %}

@@ -476,19 +476,19 @@ blockquote > :last-child {
 }
 
 .hyper-sidebar {
-    .nav, .guide-links {
+    .nav {
         display: block;
         margin-bottom: 1.75rem;
         font: inherit;
     }
 
-    .nav a, .guide-links a {
+    .nav a, .guide-link {
         display: block;
         padding: .4rem .65rem;
         border-left: 3px solid transparent;
     }
 
-    .active a {
+    .active a, .guide-link[aria-current="page"] {
         background: rgba($primary-pagehead-color, .16);
         border-color: $primary-color;
         border-radius: 0 .5rem .5rem 0;

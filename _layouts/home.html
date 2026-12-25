@@ -13,50 +13,50 @@
           <p>Use hyper’s low-level HTTP/* APIs to build
             async clients, servers, and proxies in Rust.</p>
           <div class="d-flex flex-wrap gap-3 justify-content-center">
-            <a href="/guides/1/" class="btn hyper-getstarted">Get started</a>
+            <a href="/guides/1/" class="btn">Get started <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </header>
 
-      <section class="production text-center py-4">
-        <div class="container">
-          <h2>hyper handles <strong>trillions</strong> of requests every day</h2>
-          <ul class="list-unstyled mb-0">
-            <li><img src="/icons/amazonaws.svg" width="62" height="62" alt="AWS"></li>
-            <li><img src="/icons/cloudflare.svg" width="42" height="42" alt="Cloudflare"></li>
-            <li><img src="/icons/discord.svg" width="32" height="32" alt="Discord"></li>
-            <li><img src="/icons/google.svg" width="28" height="28" alt="Google"></li>
-            <li><img src="/icons/microsoft.svg" width="26" height="26" alt="Microsoft"></li>
-            <li><img src="/icons/openai.svg" width="32" height="32" alt="OpenAI"></li>
-          </ul>
-        </div>
+      <section class="production text-center">
+        <h2><strong>Trillions of requests</strong> every day</h2>
+        <ul class="list-unstyled mb-0">
+          <li><img src="/icons/amazonaws.svg" width="64" height="64" alt="AWS"></li>
+          <li><img src="/icons/cloudflare.svg" width="56" height="56" alt="Cloudflare"></li>
+          <li><img src="/icons/discord.svg" width="40" height="40" alt="Discord"></li>
+          <li><img src="/icons/google.svg" width="36" height="36" alt="Google"></li>
+          <li><img src="/icons/microsoft.svg" width="30" height="30" alt="Microsoft"></li>
+          <li><img src="/icons/openai.svg" width="40" height="40" alt="OpenAI"></li>
+        </ul>
       </section>
 
-      <div class="container py-3">
-        <section class="row align-items-center gy-3 py-4">
-          <div class="col-lg-5">
+      <div class="container examples">
+        <section>
+          <div>
             <h2>Start with a request and a response</h2>
             <p>A hyper service takes a request and returns a response. Here, every visitor gets the same greeting. hyper handles the HTTP framing.</p>
             <a href="/guides/1/server/hello-world/">Build a Hello World server →</a>
           </div>
-          <div class="col-lg-7">
+          <div class="snippet">
+            <span class="filename">hello.rs</span>
 {% highlight rust %}
 async fn hello(
     _: Request<Incoming>,
 ) -> Result<Response<Full<Bytes>>, Infallible> {
-    let body = Full::new(Bytes::from("Hello, World!"));
-    Ok(Response::new(body))
+    let msg = Bytes::from("Hello, World!");
+    Ok(Response::new(Full::new(msg)))
 }
 {% endhighlight %}
           </div>
         </section>
-        <section class="row align-items-center gy-3 py-4 border-top">
-          <div class="col-lg-5">
+        <section>
+          <div>
             <h2>Stream data as it arrives</h2>
             <p>Swap the greeting for the incoming request body. Now the server can start echoing an upload before the last byte arrives.</p>
             <a href="/guides/1/server/echo/">Build an echo server →</a>
           </div>
-          <div class="col-lg-7">
+          <div class="snippet">
+            <span class="filename">echo.rs</span>
 {% highlight rust %}
 async fn echo(
     req: Request<Incoming>,
@@ -66,13 +66,14 @@ async fn echo(
 {% endhighlight %}
           </div>
         </section>
-        <section class="row align-items-center gy-3 py-4 border-top">
-          <div class="col-lg-5">
+        <section>
+          <div>
             <h2>Combine clients and servers</h2>
             <p>A client receives the same kind of streaming body. With a request prepared for an upstream server and a ready HTTP/1 connection, the core of a proxy is a single call.</p>
             <a href="/guides/1/client/basic/">Open a client connection →</a>
           </div>
-          <div class="col-lg-7">
+          <div class="snippet">
+            <span class="filename">proxy.rs</span>
 {% highlight rust %}
 async fn forward(
     upstream: &mut SendRequest<Incoming>,
@@ -85,44 +86,48 @@ async fn forward(
         </section>
       </div>
 
-      <section class="benefits py-4">
-        <div class="container">
-          <h2>Bring your own runtime and transport</h2>
-          <p class="mb-0">You decide how to open connections, negotiate TLS, and schedule async work.
-            Give hyper a transport that implements the relevant <code>hyper::rt</code> traits,
-            and it handles the HTTP protocol.</p>
-        </div>
+      <section class="runtime">
+        <h2>Bring your own runtime and transport</h2>
+        <p class="mb-0">You decide how to open connections, negotiate TLS, and schedule async work.
+          Give hyper a transport that implements the relevant <code>hyper::rt</code> traits,
+          and it handles the HTTP protocol.</p>
       </section>
 
-      <section class="container py-5">
+      <section class="ecosystem">
         <h2>Explore the ecosystem</h2>
         <p>For a higher-level client, try <a href="https://docs.rs/reqwest/">reqwest</a>.
           For a web framework with routing, try <a href="https://docs.rs/axum/">axum</a>.
           If you’re building directly with hyper, these crates can help.</p>
-        <dl class="row gy-3 mt-1">
-          <dt class="col-sm-3"><a href="{{ site.hyper_util_url }}">hyper-util</a></dt>
-          <dd class="col-sm-9">Tokio adapters and a client with connection pooling</dd>
-          <dt class="col-sm-3"><a href="{{ site.http_docs_url }}">http</a></dt>
-          <dd class="col-sm-9">Shared types for requests, responses, headers, and URIs</dd>
-          <dt class="col-sm-3"><a href="{{ site.http_body_util_url }}">http-body-util</a></dt>
-          <dd class="col-sm-9">Helpers for creating, transforming, and collecting bodies</dd>
-          <dt class="col-sm-3"><a href="https://docs.rs/tower/">tower</a></dt>
-          <dd class="col-sm-9">Middleware for timeouts, retries, and rate limits</dd>
+        <dl class="crates">
+          <div>
+            <dt><a href="{{ site.hyper_util_url }}">hyper-util <span aria-hidden="true">↗</span></a></dt>
+            <dd>Tokio adapters and a client with connection pooling</dd>
+          </div>
+          <div>
+            <dt><a href="{{ site.http_docs_url }}">http <span aria-hidden="true">↗</span></a></dt>
+            <dd>Shared types for requests, responses, headers, and URIs</dd>
+          </div>
+          <div>
+            <dt><a href="{{ site.http_body_util_url }}">http-body-util <span aria-hidden="true">↗</span></a></dt>
+            <dd>Helpers for creating, transforming, and collecting bodies</dd>
+          </div>
+          <div>
+            <dt><a href="https://docs.rs/tower/">tower <span aria-hidden="true">↗</span></a></dt>
+            <dd>Middleware for timeouts, retries, and rate limits</dd>
+          </div>
         </dl>
       </section>
 
-      <section class="benefits text-center py-4">
-        <div class="container">
-          <h2>Get started with hyper</h2>
-          <p>Follow a guide to build your first Rust client or server.</p>
-          <div class="d-flex flex-wrap gap-3 justify-content-center">
-            <a href="/guides/1/client/basic/" class="btn btn-primary">Build a client</a>
-            <a href="/guides/1/server/hello-world/" class="btn btn-primary">Build a server</a>
-          </div>
+      <section class="start text-center">
+        <h2>Get started with hyper</h2>
+        <p>Follow a guide to build your first Rust client or server.</p>
+        <div class="d-flex flex-wrap gap-3 justify-content-center">
+          <a href="/guides/1/client/basic/" class="btn">Build a client</a>
+          <a href="/guides/1/server/hello-world/" class="btn">Build a server</a>
         </div>
       </section>
 
-      <section class="container pt-5">
+      <section class="contribute">
         <h2>Built in the open</h2>
         <p>Help improve a guide, reproduce a bug, or propose a change to hyper.</p>
         <a class="me-3" href="/contrib/">Contributing guide</a>

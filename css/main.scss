@@ -132,96 +132,254 @@ blockquote > :last-child {
 }
 
 .hyper-home {
-    main > :not(.hyper-pageheader) {
-        max-width: 61rem;
+    $ink: #202126;
+    $secondary: #565960;
+    $paper: #fffefb;
+    $glow: radial-gradient(ellipse at 50% 0%, rgba($primary-pagehead-color, .25), transparent 70%),
+           radial-gradient(ellipse at 15% 0%, rgba($primary-color, .10), transparent 60%);
+
+    background-color: $paper;
+    background-image: $glow;
+    background-repeat: no-repeat;
+    background-size: 100% 32rem;
+    color: $ink;
+
+    .container, main > section {
+        max-width: 65rem;
         margin-inline: auto;
+        padding-inline: clamp(1.25rem, 4vw, 2rem);
     }
 
-    main > section p {
-        max-width: 70ch;
-    }
+    .navbar-hyper {
+        background: transparent;
+        box-shadow: none;
 
-    .text-center p {
-        margin-inline: auto;
-    }
-
-    .hyper-pageheader {
-        text-align: center;
-        margin-bottom: 0;
-
-        h1 {
-            font-size: clamp(3rem, 8vw, 5rem);
-            letter-spacing: -0.04em;
+        .navbar-nav {
+            margin-left: auto;
+            column-gap: 1.5rem;
+            font-weight: 600;
         }
+    }
+
+    main {
+        font-size: clamp(1rem, 1.5vw, 1.125rem);
 
         p {
-            font-size: 1rem;
-            max-width: 33rem;
-            margin: 0 auto 1.75rem;
+            color: $secondary;
+            max-width: 64ch;
         }
 
-        .tagline {
-            font-size: clamp(1.5rem, 4vw, 2rem);
+        a {
+            color: $ink;
             font-weight: 600;
-            line-height: 1.25;
-            max-width: none;
-            margin-bottom: 0.75rem;
+            text-decoration-color: $primary-color;
+            text-underline-offset: .24em;
+
+            &:hover {
+                text-decoration-color: currentColor;
+            }
         }
 
         .btn {
-            padding: 0.75rem 1.5rem;
-        }
-
-        .hyper-getstarted {
-            background: $text-color;
+            padding: .85rem 1.45rem;
+            border-radius: 2rem;
+            background: $ink;
             color: white;
 
             &:hover, &:focus-visible {
-                background: white;
-                color: $text-color;
+                background: $primary-pagehead-color;
+                color: $ink;
             }
         }
     }
 
-    .production, .benefits {
-        background: $surface-color;
+    h1, h2 {
+        text-wrap: balance;
+        letter-spacing: -.04em;
+        font-weight: 750;
+    }
+
+    h2 {
+        font-size: clamp(1.75rem, 3vw, 2.25rem);
+        margin-bottom: 1rem;
+    }
+
+    .hyper-pageheader {
+        text-align: center;
+        background: none;
+        color: $ink;
+        margin: 0;
+        padding: clamp(2rem, 5vw, 4rem) 0;
+
+        h1 {
+            font-size: clamp(4.5rem, 9vw, 6.5rem);
+            font-weight: 850;
+            letter-spacing: -.075em;
+            line-height: 1;
+            margin-bottom: 1.75rem;
+        }
+
+        p {
+            max-width: 33rem;
+            margin: 0 auto 1.75rem;
+            text-wrap: balance;
+        }
+
+        .tagline {
+            color: $ink;
+            font-size: clamp(1.5rem, 3vw, 2.125rem);
+            font-weight: 650;
+            letter-spacing: -.035em;
+            line-height: 1.2;
+            max-width: none;
+            margin-bottom: .85rem;
+        }
     }
 
     .production {
+        padding-top: 1rem;
+
         h2 {
-            font-size: clamp(1.2rem, 2vw, 1.5rem);
+            font-size: clamp(1.1rem, 2vw, 1.35rem);
             font-weight: 400;
-            color: $muted-text-color;
+            letter-spacing: -.02em;
+            color: $secondary;
+        }
+
+        strong {
+            color: $ink;
         }
 
         ul {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            align-items: center;
-            row-gap: 1rem;
-            max-width: 42rem;
-            margin: 1.5rem auto 0;
+            place-items: center;
+            row-gap: .75rem;
+            max-width: 23rem;
+            margin: 1.75rem auto 0;
+            opacity: .78;
 
             @media (min-width: 576px) {
-                grid-template-columns: repeat(6, 1fr);
+                display: flex;
+                justify-content: space-between;
+                max-width: 40rem;
             }
         }
 
         li {
-            opacity: 0.72;
+            display: flex;
+            align-items: center;
+            height: 3rem;
         }
     }
 
-    h2 {
-        font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+    .examples, .examples section, .crates {
+        display: grid;
+        gap: 1.5rem;
     }
 
-    .highlight .nf, .highlight .s {
-        color: #984500;
+    .examples {
+        gap: clamp(3rem, 6vw, 5rem);
+        margin-block: clamp(4rem, 7vw, 6rem);
+
+        section {
+            align-items: center;
+
+            @media (min-width: 992px) {
+                grid-template-columns: 2fr 3fr;
+                gap: 3.5rem;
+            }
+        }
     }
 
-    figure.highlight, .highlight pre {
-        margin: 0;
+    .snippet {
+        min-width: 0;
+        background: #1c1d23;
+        border-radius: 1rem;
+        box-shadow: 0 12px 28px rgba($ink, .12);
+        overflow: hidden;
+        font: .875rem/1.65 var(--bs-font-monospace);
+
+        .filename {
+            display: block;
+            padding: .75rem 1.25rem;
+            border-bottom: 1px solid rgba(white, .12);
+            color: $primary-dim-color;
+        }
+
+        .highlight, pre, code {
+            margin: 0;
+            border: 0;
+            background: transparent;
+            font: inherit;
+            color: #f4f3ef;
+        }
+
+        code {
+            padding: 1.25rem;
+            @media (max-width: 575px) {
+                font-size: .8rem;
+                padding: 1rem;
+            }
+
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .highlight span {
+            color: inherit;
+            background: transparent;
+        }
+
+        .highlight {
+            .k, .kd, .kw, .kr { color: $primary-dim-color; }
+            .nf { color: $primary-highlight-color; }
+            .s, .s2 { color: $primary-pagehead-color; }
+            .kt, .nc, .nb { color: #a8dcec; }
+            .o, .p { color: #c1c4cc; }
+        }
+    }
+
+    main > section + section {
+        margin-top: clamp(3rem, 6vw, 5rem);
+    }
+
+    .crates {
+        margin: 2rem 0 0;
+
+        @media (min-width: 680px) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        div {
+            border-top: 1px solid #eae8e3;
+            padding-top: 1rem;
+        }
+
+        dd {
+            color: $secondary;
+            margin: .5rem 0 0;
+            font-size: 1rem;
+        }
+    }
+
+    .start {
+        background: $glow;
+        width: calc(100% - 2rem);
+        padding-block: 3rem;
+        border-radius: 1rem;
+
+        p {
+            margin: 0 auto 1.5rem;
+        }
+    }
+
+    .contribute {
+        text-align: center;
+
+        p {
+            margin-inline: auto;
+        }
     }
 }
 
@@ -606,10 +764,6 @@ thead {
     .hyper-pageheader {
         margin-bottom: 2.5rem;
         padding: 2.75rem 0;
-    }
-
-    .hyper-home .hyper-pageheader {
-        padding: 4rem 0 3.5rem;
     }
 
     .hyper-footer {

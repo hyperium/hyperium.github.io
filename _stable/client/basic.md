@@ -1,5 +1,5 @@
 ---
-title: Getting Started with a Client
+title: Sending Requests
 layout: guide
 ---
 

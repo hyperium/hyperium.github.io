@@ -1,5 +1,5 @@
 ---
-title:  Gracefully Shutdown a Server
+title:  Graceful Shutdown
 layout: guide
 redirect_from:
     - /guides/server/graceful-shutdown

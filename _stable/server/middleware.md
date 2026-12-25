@@ -1,5 +1,5 @@
 ---
-title: Getting Started with a Server Middleware
+title: Server Middleware
 layout: guide
 ---
 

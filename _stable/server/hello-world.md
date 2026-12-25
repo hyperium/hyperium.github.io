@@ -1,5 +1,5 @@
 ---
-title:  Getting Started with a Server
+title:  Hello World
 layout: guide
 ---
 

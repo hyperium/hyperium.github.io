@@ -3,12 +3,16 @@
   <head>
     {% include head.html %}
   </head>
-  <body id="hyper">
+  <body id="hyper" class="hyper-guide">
     {% include header.html %}
     <div class="container hyper-middle">
-      <div class="row">
-        <aside class="col-lg-3 hyper-sidebar">
-          <nav>
+      <div class="guide-layout">
+        <aside class="hyper-sidebar">
+          <button class="guide-toggle d-lg-none" type="button" data-bs-toggle="collapse"
+                  data-bs-target="#guide-nav" aria-controls="guide-nav" aria-expanded="false">
+            {% if page.collection == "contrib" %}Contributor guides{% else %}Guides{% endif %}
+          </button>
+          <nav id="guide-nav" class="collapse d-lg-block" aria-label="Guides">
             {% if page.collection == "legacy" %}
               {% assign topics = site.data.legacy | first %}
               {% for guides in topics.guides %}
@@ -38,16 +42,21 @@
             </h4>
           </nav>
         </aside>
-        <main class="col-lg-9 row">
-          <article class="hyper-content col-lg-9">
+        <main>
+          <article class="hyper-content">
             <h1 class="content-title">{{ page.title }}</h1>
             {{ content }}
           </article>
-          <aside class="toc col-lg-3">
-            {% include toc.html html=content %}
-          </aside>
           {% include guide_footer.html %}
         </main>
+        {% capture contents %}{% include toc.html html=content %}{% endcapture %}
+        {% assign contents = contents | strip %}
+        {% if contents != empty %}
+          <nav class="toc d-none d-xl-block" aria-label="On this page">
+            <h2>On this page</h2>
+            {{ contents }}
+          </nav>
+        {% endif %}
       </div>
     </div>
 

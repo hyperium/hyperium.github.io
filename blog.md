@@ -3,7 +3,8 @@ layout: default
 permalink: /blog
 ---
 
-<div class="blog archive">
+<div class="blog archive hyper-content">
+    <h1>Blog</h1>
 
     <ul class="post-list">
     {% for post in site.posts %}

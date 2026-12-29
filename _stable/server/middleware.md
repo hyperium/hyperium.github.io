@@ -3,251 +3,84 @@ title: Server Middleware
 layout: guide
 ---
 
-As [Upgrade][upgrading] mentioned, hyper v1 does not depend on tower for the `Service` trait. When we want to add tower-like middleware, there are 2 kinds of approach to make it.
+Middleware wraps a service so you can run code before or after a request
+handler. Let's log the method and path of each request to the
+[Hello World server](../hello-world/) without changing `hello`.
 
-Let's create a Logger middleware in [hello-world server][hello-world] for instance:
+## Log requests with hyper
 
-Add tower dependency first
+In Hello World, `service_fn(hello)` turns our handler into a service.
+Instead, give `service_fn` a closure that logs each request before passing
+it to `hello`. Add this inside `tokio::task::spawn`, just before the
+`if let Err(err)` block.
+
+```rust
+# extern crate hyper;
+# extern crate http_body_util;
+# use hyper::{Request, Response, body::{Bytes, Incoming}, server::conn::http1, service::service_fn};
+# use http_body_util::Full;
+# async fn hello(_: Request<Incoming>) -> Result<Response<Full<Bytes>>, std::convert::Infallible> {
+#     Ok(Response::new(Full::new(Bytes::from("Hello, World!"))))
+# }
+# async fn serve(io: impl hyper::rt::Read + hyper::rt::Write + Unpin) -> Result<(), hyper::Error> {
+let service = service_fn(|req: Request<hyper::body::Incoming>| {
+    println!("{} {}", req.method(), req.uri().path());
+    hello(req)
+});
+# http1::Builder::new().serve_connection(io, service).await
+# }
+# fn main() {}
+```
+
+Change `.serve_connection(io, service_fn(hello))` to
+`.serve_connection(io, service)`.
+
+Run the server and try `curl http://127.0.0.1:3000/about`. The server
+prints `GET /about` and the client still receives `Hello, World!`.
+
+## Using Tower middleware
+
+If you're already using Tower, build your service with `tower::service_fn`
+and wrap it in [`TowerToHyperService`][adapter]. This adapter lets hyper
+call a Tower service.
+
+Add Tower to `[dependencies]` in `Cargo.toml`. The `hyper-util` features
+from [Setup](../../init/setup/) already include the adapter.
 
 ```toml
-[dependencies]
-hyper = { version = "1", features = ["full"] }
-tokio = { version = "1", features = ["full"] }
-http-body-util = "0.1"
-hyper-util = { version = "0.1", features = ["full"] }
-tower = "0.4" # here
+tower = { version = "0.4", features = ["util"] }
 ```
 
-## Option 1: Use hyper Service trait
-
-Implement hyper Logger middleware
+Replace the `let service = service_fn(...)` block above with the following.
+Here, `map_request` logs the request and returns it unchanged.
 
 ```rust
 # extern crate hyper;
-use hyper::{Request, body::Incoming, service::Service};
-
-#[derive(Debug, Clone)]
-pub struct Logger<S> {
-    inner: S,
-}
-impl<S> Logger<S> {
-    pub fn new(inner: S) -> Self {
-        Logger { inner }
-    }
-}
-type Req = Request<Incoming>;
-
-impl<S> Service<Req> for Logger<S>
-where
-    S: Service<Req>,
-{
-    type Response = S::Response;
-    type Error = S::Error;
-    type Future = S::Future;
-    fn call(&self, req: Req) -> Self::Future {
-        println!("processing request: {} {}", req.method(), req.uri().path());
-        self.inner.call(req)
-    }
-}
-# fn main() {}
-```
-
-Then this can be used in server:
-
-```rust
-# extern crate tower;
-# extern crate hyper;
-# extern crate http_body_util;
-# extern crate tokio;
 # extern crate hyper_util;
-# mod no_run {
-use std::{convert::Infallible, net::SocketAddr};
-use hyper::{
-    service::Service,
-    body::{Bytes, Incoming},
-    server::conn::http1,
-    Request, Response,
-};
-use http_body_util::Full;
-use hyper_util::rt::TokioIo;
-use tokio::net::TcpListener;
+# extern crate http_body_util;
+# extern crate tower;
+# use hyper::{Request, Response, body::{Bytes, Incoming}, server::conn::http1};
+# use http_body_util::Full;
+# async fn hello(_: Request<Incoming>) -> Result<Response<Full<Bytes>>, std::convert::Infallible> {
+#     Ok(Response::new(Full::new(Bytes::from("Hello, World!"))))
+# }
+# async fn serve(io: impl hyper::rt::Read + hyper::rt::Write + Unpin) -> Result<(), hyper::Error> {
+use hyper_util::service::TowerToHyperService;
 use tower::ServiceBuilder;
 
-# #[derive(Debug, Clone)]
-# pub struct Logger<S> {
-#     inner: S,
-# }
-# impl<S> Logger<S> {
-#    pub fn new(inner: S) -> Self {
-#        Logger { inner }
-#    }
-# }
-# type Req = Request<Incoming>;
+let service = ServiceBuilder::new()
+    .map_request(|req: Request<hyper::body::Incoming>| {
+        println!("{} {}", req.method(), req.uri().path());
+        req
+    })
+    .service(tower::service_fn(hello));
 
-# impl<S> Service<Req> for Logger<S>
-# where
-#     S: Service<Req>,
-# {
-#     type Response = S::Response;
-#     type Error = S::Error;
-#     type Future = S::Future;
-#     fn call(&self, req: Req) -> Self::Future {
-#         println!("processing request: {} {}", req.method(), req.uri().path());
-#         self.inner.call(req)
-#     }
-# }
-async fn hello(_: Request<Incoming>) -> Result<Response<Full<Bytes>>, Infallible> {
-    Ok(Response::new(Full::new(Bytes::from("Hello, World!"))))
-}
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
-    let listener = TcpListener::bind(addr).await?;
-    loop {
-        let (stream, _) = listener.accept().await?;
-        let io = TokioIo::new(stream);
-        tokio::spawn(async move {
-            // N.B. should use hyper service_fn here, since it's required to be implemented hyper Service trait!
-            let svc = hyper::service::service_fn(hello);
-            let svc = ServiceBuilder::new().layer_fn(Logger::new).service(svc);
-            if let Err(err) = http1::Builder::new().serve_connection(io, svc).await {
-                eprintln!("server error: {}", err);
-            }
-        });
-    }
-}
+let service = TowerToHyperService::new(service);
+# http1::Builder::new().serve_connection(io, service).await
 # }
 # fn main() {}
 ```
 
-## Option 2: use hyper TowerToHyperService trait
+The call to `serve_connection(io, service)` stays the same.
 
-[hyper_util::service::TowerToHyperService][adapter-trait] trait is an adapter to convert tower Service to hyper Service.
-
-Now implement a tower Logger middleware
-
-```rust
-# extern crate tower;
-# extern crate hyper;
-use hyper::{Request, body::Incoming};
-use tower::Service;
-
-#[derive(Debug, Clone)]
-pub struct Logger<S> {
-    inner: S,
-}
-impl<S> Logger<S> {
-    pub fn new(inner: S) -> Self {
-        Logger { inner }
-    }
-}
-type Req = Request<Incoming>;
-impl<S> Service<Req> for Logger<S>
-where
-    S: Service<Req> + Clone,
-{
-    type Response = S::Response;
-
-    type Error = S::Error;
-
-    type Future = S::Future;
-
-    fn poll_ready(
-        &mut self,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Result<(), Self::Error>> {
-        self.inner.poll_ready(cx)
-    }
-
-    fn call(&mut self, req: Req) -> Self::Future {
-        println!("processing request: {} {}", req.method(), req.uri().path());
-        self.inner.call(req)
-    }
-}
-# fn main() {}
-```
-
-Then use it in the server:
-
-```rust
-# extern crate hyper;
-# extern crate http_body_util;
-# extern crate hyper_util;
-# extern crate tokio;
-# extern crate tower;
-# mod no_run {
-use std::{convert::Infallible, net::SocketAddr};
-
-use hyper::{
-    body::{Bytes, Incoming},
-    server::conn::http1,
-    Request, Response,
-};
-
-use http_body_util::Full;
-use hyper_util::{rt::TokioIo, service::TowerToHyperService};
-use tokio::net::TcpListener;
-use tower::{ServiceBuilder, Service};
-
-# #[derive(Debug, Clone)]
-# pub struct Logger<S> {
-#     inner: S,
-# }
-# impl<S> Logger<S> {
-#     pub fn new(inner: S) -> Self {
-#         Logger { inner }
-#     }
-# }
-# type Req = Request<Incoming>;
-# impl<S> Service<Req> for Logger<S>
-# where
-#     S: Service<Req> + Clone,
-# {
-#     type Response = S::Response;
-
-#     type Error = S::Error;
-
-#     type Future = S::Future;
-
-#     fn poll_ready(
-#         &mut self,
-#         cx: &mut std::task::Context<'_>,
-#     ) -> std::task::Poll<Result<(), Self::Error>> {
-#         self.inner.poll_ready(cx)
-#     }
-
-#     fn call(&mut self, req: Req) -> Self::Future {
-#         println!("processing request: {} {}", req.method(), req.uri().path());
-#         self.inner.call(req)
-#     }
-# }
-
-async fn hello(_: Request<Incoming>) -> Result<Response<Full<Bytes>>, Infallible> {
-    Ok(Response::new(Full::new(Bytes::from("Hello, World!"))))
-}
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
-    let listener = TcpListener::bind(addr).await?;
-    loop {
-        let (stream, _) = listener.accept().await?;
-        let io = TokioIo::new(stream);
-        tokio::spawn(async move {
-            // N.B. should use tower service_fn here, since it's required to be implemented tower Service trait before convert to hyper Service!
-            let svc = tower::service_fn(hello);
-            let svc = ServiceBuilder::new().layer_fn(Logger::new).service(svc);
-            // Convert it to hyper service
-            let svc = TowerToHyperService::new(svc);
-            if let Err(err) = http1::Builder::new().serve_connection(io, svc).await {
-                eprintln!("server error: {}", err);
-            }
-        });
-    }
-}
-# }
-# fn main() {}
-```
-
-[hello-world]: {{ site.url }}/guides/1/server/hello-world/
-[upgrading]: {{ site.url }}/guides/1/upgrading/
-[adapter-trait]: {{ site.hyper_util_url }}/latest/hyper_util/service/struct.TowerToHyperService.html
+[adapter]: {{ site.hyper_util_url }}/latest/hyper_util/service/struct.TowerToHyperService.html

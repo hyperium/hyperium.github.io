@@ -3,21 +3,10 @@ title: Sending Requests
 layout: guide
 ---
 
-To start with, we'll just get a simple `GET` request to a webpage working,
-so we can see all the moving parts. First, we need our dependencies.
-Let's tell Cargo about our dependencies by having this in the Cargo.toml.
+We'll build an HTTP/1 client that sends a `GET` request and reads the response.
 
-## Dependencies
-
-```toml
-[dependencies]
-hyper = { version = "1", features = ["full"] }
-tokio = { version = "1", features = ["full"] }
-http-body-util = "0.1"
-hyper-util = { version = "0.1", features = ["full"] }
-```
-
-Now, we need to import pieces to use from our dependencies:
+Follow [Setup](../../init/setup/) to prepare your project, then add
+these imports to `src/main.rs`.
 
 ```rust
 # extern crate http_body_util;
@@ -34,21 +23,16 @@ use tokio::net::TcpStream;
 
 ## Runtime
 
-Now, we'll make a request in the `main` of our program. This may seem
-like a bit of work just to make a simple request, and you'd be correct,
-but the point here is just to show all the setup required. Once you have this,
-you are set to make thousands of client requests efficiently.
-
-We have to setup some sort of runtime. You can use whichever async runtime you'd
-like, but for this guide we're going to use tokio. If you've never used futures
-in Rust before, you may wish to read through [Tokio's guide on Futures][Tokio-Futures].
+The `#[tokio::main]` attribute starts a Tokio runtime and runs our
+async `main` function. If you're new to async Rust, see the
+[Tokio tutorial][Tokio-Tutorial].
 
 ```rust
 # extern crate tokio;
 # mod no_run {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    // This is where we will setup our HTTP client requests.
+    // Send the request here.
 
     Ok(())
 }
@@ -56,23 +40,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 # fn main() {}
 ```
 
-## Setup
+## Connecting to the server
 
-To get started we'll need to get a few things setup. For this guide we're
-going to send a GET [`Request`][Request] to [http://httpbin.org/ip](http://httpbin.org/ip),
-which will return a `200 OK` and the Requester's IP address in the body.
+We'll send a `GET` [`Request`][Request] to [http://httpbin.org/ip](http://httpbin.org/ip),
+which returns the client's IP address in the response body.
 
-We need to open a TCP connection to the remote host using a hostname and port,
-which in this case is `httpbin.org` and the default port for HTTP: `80`. With our
-connection opened, we pass it in to the `client::conn::http1::handshake` function,
-performing a handshake to verify the remote is ready to receive our requests.
-
-A successful handshake will give us a [Connection][Connection] future that processes
-all HTTP state, and a [SendRequest][SendRequest] struct that we can use to send our
-`Request`s on the connection.
-
-To start driving the HTTP state we have to poll the `Connection`, so to finish our
-setup we'll spawn a `tokio::task` and `await` it.
+Open a TCP connection to the server and wrap the stream in `TokioIo`.
+Then call `http1::handshake` to get a [`SendRequest`][SendRequest]
+handle (`sender`) and a [`Connection`][Connection] future (`conn`).
 
 ```rust
 # extern crate http_body_util;
@@ -103,8 +78,36 @@ let io = TokioIo::new(stream);
 
 // Create the Hyper client
 let (mut sender, conn) = hyper::client::conn::http1::handshake(io).await?;
+# let _: hyper::client::conn::http1::SendRequest<Empty<Bytes>> = sender;
+# Ok(())
+# }
+# fn main() {}
+```
 
-// Spawn a task to poll the connection, driving the HTTP state
+## Spawning a connection task
+
+The `Connection` future writes requests to the socket and reads responses.
+We'll spawn a background task to drive the connection by polling that
+future while we send requests from `main`.
+
+```rust
+# extern crate http_body_util;
+# extern crate hyper;
+# extern crate hyper_util;
+# extern crate tokio;
+# use http_body_util::Empty;
+# use hyper::body::Bytes;
+# use hyper::Request;
+# use hyper_util::rt::TokioIo;
+# use tokio::net::TcpStream;
+# async fn run() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+# let url = "http://httpbin.org/ip".parse::<hyper::Uri>()?;
+# let host = url.host().expect("uri has no host");
+# let port = url.port_u16().unwrap_or(80);
+# let addr = format!("{}:{}", host, port);
+# let stream = TcpStream::connect(addr).await?;
+# let io = TokioIo::new(stream);
+# let (mut sender, conn) = hyper::client::conn::http1::handshake(io).await?;
 tokio::task::spawn(async move {
     if let Err(err) = conn.await {
         println!("Connection failed: {:?}", err);
@@ -121,16 +124,13 @@ tokio::task::spawn(async move {
 # fn main() {}
 ```
 
-## GET
+## Sending a GET request
 
-Now that we've set up our connection, we're ready to construct and send our first `Request`!
-Since `SendRequest` doesn't require absolute-form `URI`s we are required to include a `HOST`
-header in our requests. And while we can send our `Request` with an empty `Body`, we need to
-explicitly set it, which we'll do with the [`Empty`][Empty] utility struct.
+Build a [`Request`][Request] with a `Host` header and an [`Empty`][Empty]
+body. The default method is `GET`.
 
-All we need to do now is pass the `Request` to `SendRequest::send_request`, this returns a
-future which will resolve to the [`Response`][Response] from `httpbin.org`. We'll print the
-status of the response to see that it returned the expected `200 OK` status.
+Call `sender.send_request(req)` and await the [`Response`][Response].
+Then print its status.
 
 ```rust
 # extern crate http_body_util;
@@ -235,7 +235,7 @@ while let Some(next) = res.frame().await {
 And that's it! You can see the [full example here][example].
 
 [Tokio]: https://tokio.rs
-[Tokio-Futures]: https://tokio.rs/tokio/tutorial/async
+[Tokio-Tutorial]: https://tokio.rs/tokio/tutorial
 [StatusCode]: {{ site.hyper_docs_url }}/hyper/struct.StatusCode.html
 [Response]: {{ site.http_docs_url }}/http/response/struct.Response.html
 [Request]: {{ site.http_docs_url }}/http/request/struct.Request.html

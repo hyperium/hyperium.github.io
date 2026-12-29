@@ -3,19 +3,10 @@ title:  Hello World
 layout: guide
 ---
 
-Let's start by making a "Hello, World!" server, and expand from there.
+We'll build an HTTP/1 server that replies with `Hello, World!`.
 
-First, we need to declare our dependencies, let's add the following to our `Cargo.toml`:
-
-```toml
-[dependencies]
-hyper = { version = "1", features = ["full"] }
-tokio = { version = "1", features = ["full"] }
-http-body-util = "0.1"
-hyper-util = { version = "0.1", features = ["full"] }
-```
-
-Next, we need to add some imports in our `main.rs` file:
+Follow [Setup](../../init/setup/) to prepare your project, then add
+these imports to `src/main.rs`.
 
 ```rust
 # extern crate tokio;

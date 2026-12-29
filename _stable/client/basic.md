@@ -232,8 +232,23 @@ while let Some(next) = res.frame().await {
 # }
 # fn main() {}
 ```
-And that's it! You can see the [full example here][example].
 
+The client prints the response status, then streams
+the response body to stdout. For `/ip`, you should see your IP address.
+
+See the [complete client example][example].
+
+## Next steps
+
+So far we've sent an empty request body. [Send a POST request](../post/)
+to include data in the body.
+
+## Learn more
+
+- See how [`SendRequest::ready`][ready] tells you when the connection can accept another request.
+- Explore [TLS options for HTTPS](../connectors/#https).
+
+[ready]: {{ site.hyper_docs_url }}/hyper/client/conn/http1/struct.SendRequest.html#method.ready
 [Tokio]: https://tokio.rs
 [Tokio-Tutorial]: https://tokio.rs/tokio/tutorial
 [StatusCode]: {{ site.hyper_docs_url }}/hyper/struct.StatusCode.html

@@ -115,19 +115,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 # fn main() {}
 ```
 
-To see all the snippets put together, check out the [full example][example]!
+The [complete server][example] listens on `127.0.0.1:3000` and responds
+to every request with `Hello, World!`.
 
-Also, if `service_fn` doesn't meet your requirements and you'd like to implement 
-`Service` yourself, see this [example][impl service].
+## Next steps
 
-## HTTP/2
+Build an [echo server](../echo/) that sends the body of a `POST`
+request back to the client.
 
-This example uses the `http1` module to create a server that speaks HTTP/1.
-In case you want to use HTTP/2, you can use the `http2` module with a few changes to the
-http1 server. The http2 builder requires an executor to run. Executor should implement the `hyper::rt::Executor` trait.
+## Learn more
 
-To implement the Executor, check out the runtime [example][runtime].
-To see the full example with HTTP/2, check out the [full example][example_http2]!
+- [Implement `Service` directly][impl service] instead of using `service_fn`.
+- See how the [HTTP/2 server example][example_http2] uses an [executor][runtime] to run tasks.
+- [Shut down gracefully](../graceful-shutdown/) so requests in progress can finish.
 
 [service]: {{ site.hyper_docs_url }}/hyper/service/trait.Service.html
 [service_fn]: {{ site.hyper_docs_url }}/hyper/service/fn.service_fn.html
@@ -135,6 +135,6 @@ To see the full example with HTTP/2, check out the [full example][example_http2]
 [response]: {{ site.hyper_docs_url }}/hyper/struct.Response.html
 [parts]: {{ site.http_docs_url }}/http/response/struct.Parts.html
 [example]: {{ site.examples_url }}/hello.rs
-[example_http2]: {{ site.examples_url }}/hello-http2.rs 
-[runtime]: ../init/runtime.md
+[example_http2]: {{ site.examples_url }}/hello-http2.rs
+[runtime]: ../../init/runtime/
 [impl service]: {{ site.examples_url }}/service_struct_impl.rs

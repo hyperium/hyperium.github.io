@@ -26,10 +26,11 @@ jobs:
           repository: hyperium/hyper
           path: hyper
 
-      - name: Copy CONTRIBUTING.md into docs
+      - name: Copy root guides into docs
         run: |
-          sed -i -e 's|./docs/||g' hyper/CONTRIBUTING.md
-          cp -a hyper/CONTRIBUTING.md hyper/docs/CONTRIBUTING.md
+          sed 's|\./docs/||g' hyper/CONTRIBUTING.md > hyper/docs/CONTRIBUTING.md
+          # Keep SECURITY out of the global lowercase replacements so GitHub URLs stay intact.
+          sed 's|\./docs/||g' hyper/SECURITY.md > hyper/docs/security.md
 
       - name: Generate HIP index
         run: |
@@ -60,11 +61,10 @@ jobs:
             -e '2i ---' "$f"
           done
 
-      # CONTRIBUTING.md is uniquely copied into the docs folder.
-      # This adjustment links the correct source file.
-      - name: Retain correct CONTRIBUTING.md path
+      - name: Restore source paths for root guides
         run: |
-          sed -i -e '4s/docs\///' hyper/docs/CONTRIBUTING.md
+          sed -i 's|^hyper_path: docs/CONTRIBUTING.md$|hyper_path: CONTRIBUTING.md|' hyper/docs/CONTRIBUTING.md
+          sed -i 's|^hyper_path: docs/security.md$|hyper_path: SECURITY.md|' hyper/docs/security.md
 
       # Use the hyper docs readme as the index page of contrib,
       # and insert permalink: /contrib/ in the frontmatter

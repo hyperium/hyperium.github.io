@@ -58,9 +58,56 @@ set automatically.
 
 ## Starting the Server
 
-Lastly, we need to hook up our `hello` service into a running Hyper server.
+Start `main` by binding a TCP listener to `127.0.0.1:3000`. The
+`#[tokio::main]` attribute starts the Tokio runtime so we can use
+`.await` in `main`.
 
-We'll dive in to the specifics of some of these things in another guide.
+```rust
+# extern crate tokio;
+# mod no_run {
+# use std::net::SocketAddr;
+# use tokio::net::TcpListener;
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
+    let listener = TcpListener::bind(addr).await?;
+#     Ok(())
+}
+# }
+# fn main() {}
+```
+
+Next, add a loop inside `main`. Each call to `accept` waits for a new
+connection and returns a TCP stream and the client's address. We can
+ignore the address and wrap the stream in `TokioIo` so Hyper can read
+from it and write to it.
+
+```rust
+# extern crate tokio;
+# mod no_run {
+# use std::net::SocketAddr;
+# use tokio::net::TcpListener;
+# extern crate hyper_util;
+# use hyper_util::rt::TokioIo;
+# #[tokio::main]
+# async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+#     let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
+#     let listener = TcpListener::bind(addr).await?;
+loop {
+    let (stream, _) = listener.accept().await?;
+    let io = TokioIo::new(stream);
+}
+# }
+# }
+# fn main() {}
+```
+
+Inside the loop, spawn a task for each connection. This lets the loop
+accept the next connection while Hyper serves requests on this one.
+
+`serve_connection` handles HTTP/1 on the stream. We pass it
+`service_fn(hello)` so it calls `hello` for each request on that
+connection.
 
 ```rust
 # extern crate tokio;
@@ -70,7 +117,6 @@ We'll dive in to the specifics of some of these things in another guide.
 # mod no_run {
 # use std::convert::Infallible;
 # use std::net::SocketAddr;
-# 
 # use http_body_util::Full;
 # use hyper::body::Bytes;
 # use hyper::server::conn::http1;
@@ -81,36 +127,25 @@ We'll dive in to the specifics of some of these things in another guide.
 # async fn hello(
 #     _: Request<hyper::body::Incoming>,
 # ) -> Result<Response<Full<Bytes>>, Infallible> {
-#     Ok(Response::new(Full::new(Bytes::from("Hello World!"))))
+#     Ok(Response::new(Full::new(Bytes::from("Hello, World!"))))
 # }
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
-
-    // We create a TcpListener and bind it to 127.0.0.1:3000
-    let listener = TcpListener::bind(addr).await?;
-
-    // We start a loop to continuously accept incoming connections
-    loop {
-        let (stream, _) = listener.accept().await?;
-
-        // Use an adapter to access something implementing `tokio::io` traits as if they implement
-        // `hyper::rt` IO traits.
-        let io = TokioIo::new(stream);
-
-        // Spawn a tokio task to serve multiple connections concurrently
-        tokio::task::spawn(async move {
-            // Finally, we bind the incoming connection to our `hello` service
-            if let Err(err) = http1::Builder::new()
-                // `service_fn` converts our function in a `Service`
-                .serve_connection(io, service_fn(hello))
-                .await
-            {
-                eprintln!("Error serving connection: {:?}", err);
-            }
-        });
+# #[tokio::main]
+# async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+#     let addr = SocketAddr::from(([127, 0, 0, 1], 3000));
+#     let listener = TcpListener::bind(addr).await?;
+#     loop {
+#         let (stream, _) = listener.accept().await?;
+#         let io = TokioIo::new(stream);
+tokio::task::spawn(async move {
+    if let Err(err) = http1::Builder::new()
+        .serve_connection(io, service_fn(hello))
+        .await
+    {
+        eprintln!("Error serving connection: {:?}", err);
     }
-}
+});
+#     }
+# }
 # }
 # fn main() {}
 ```

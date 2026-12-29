@@ -76,7 +76,7 @@ let stream = TcpStream::connect(address).await?;
 // `hyper::rt` IO traits.
 let io = TokioIo::new(stream);
 
-// Create the Hyper client
+// Create the hyper client
 let (mut sender, conn) = hyper::client::conn::http1::handshake(io).await?;
 # let _: hyper::client::conn::http1::SendRequest<Empty<Bytes>> = sender;
 # Ok(())

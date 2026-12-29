@@ -33,7 +33,7 @@ incoming requests. It represents an async function that takes a
 [`Request`][request] and returns a `Future`. When the processing of this
 future is complete, it will resolve to a [`Response`][response] or an error.
 
-Hyper provides a utility for creating a `Service` from a function that should 
+hyper provides a utility for creating a `Service` from a function that should
 serve most use cases: [`service_fn`][service_fn]. We will use this to create 
 a service from our `hello` function below when we're ready to start our 
 server.
@@ -79,7 +79,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 Next, add a loop inside `main`. Each call to `accept` waits for a new
 connection and returns a TCP stream and the client's address. We can
-ignore the address and wrap the stream in `TokioIo` so Hyper can read
+ignore the address and wrap the stream in `TokioIo` so hyper can read
 from it and write to it.
 
 ```rust
@@ -103,7 +103,7 @@ loop {
 ```
 
 Inside the loop, spawn a task for each connection. This lets the loop
-accept the next connection while Hyper serves requests on this one.
+accept the next connection while hyper serves requests on this one.
 
 `serve_connection` handles HTTP/1 on the stream. We pass it
 `service_fn(hello)` so it calls `hello` for each request on that

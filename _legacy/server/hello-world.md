@@ -30,7 +30,7 @@ use hyper::service::{make_service_fn, service_fn};
 
 A [`Service`][service] lets you define how to respond to incoming requests.
 While it is possible to implement the trait directly, there are a few patterns
-that are common when using Hyper. We've included some helpers for when these
+that are common when using hyper. We've included some helpers for when these
 patterns fit our needs.
 
 In this example, we don't have any state to carry around, so we really just

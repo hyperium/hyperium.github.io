@@ -1,5 +1,5 @@
 ---
-title: Sending Requests
+title: Getting a Resource
 layout: guide
 ---
 

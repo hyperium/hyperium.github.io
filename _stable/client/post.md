@@ -1,77 +1,81 @@
 ---
-title: Post Request Guides
+title: Sending Data
 layout: guide
 ---
 
-## POST
-Now that we've seen how to make a GET request, let's look at how to make a POST request. This is useful when you need to send data to the server, such as when submitting a form or uploading a file.
+In [Getting a Resource](../basic/), we sent a `GET` request with an empty
+body. Let's change that client to send JSON in a `POST` request.
 
-To make a POST request, we'll need to change a few things from our GET request:
+Change the URL from `http://httpbin.org/ip` to `http://httpbin.org/post`.
+This endpoint sends back the data it receives. The code that opens the
+connection and spawns the connection task stays the same.
 
-1. We'll set the method to POST.
-2. We'll need to provide a request body.
-3. We'll need to specify the type of data in our body by adding a `hyper::header::CONTENT_TYPE` header. 
+## Creating the request body
 
-For the body, we have a couple of options. We can use a simple string, a JSON string, or we can use raw bytes. Let's look at all three:
+Replace the `http_body_util::Empty` import with `http_body_util::Full`.
+When we have all the data up front, [`Full`][full] lets us send it in
+a single data frame.
+
+Before building the request, wrap the JSON in `Bytes` and pass it to `Full`.
 
 ```rust
 # extern crate http_body_util;
 # extern crate hyper;
-# extern crate hyper_util;
-# extern crate tokio;
-# use http_body_util::{Empty, Full};
+# use http_body_util::Full;
 # use hyper::body::Bytes;
-# use hyper::Request;
-# use hyper_util::rt::TokioIo;
-# use tokio::net::TcpStream;
-# async fn run() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-# let url = "http://httpbin.org/ip".parse::<hyper::Uri>()?;
-# let host = url.host().expect("uri has no host");
-# let port = url.port_u16().unwrap_or(80);
-# let addr = format!("{}:{}", host, port);
-# let stream = TcpStream::connect(addr).await?;
-# let io = TokioIo::new(stream);
-# let (mut sender, conn) = hyper::client::conn::http1::handshake(io).await?;
-# tokio::task::spawn(async move {
-# if let Err(err) = conn.await {
-# println!("Connection failed: {:?}", err);
-# }
-# });
+let body = Full::new(Bytes::from(r#"{"message":"hello"}"#));
+```
 
-// The authority of our URL will be the hostname of the httpbin remote
-let authority = url.authority().unwrap().clone();
+## Building a POST request
 
-// For plain text
-let req_body = Full::<Bytes>::from("Some plain text as a body.");
-let req = Request::builder()
-    .method(hyper::Method::POST)
-    .header(hyper::header::HOST, authority.as_str())
-    .header(hyper::header::CONTENT_TYPE, "text/plain")
-    .body(req_body)?;
+Replace the `Request::builder()` block with the following. [`Request::post`][post]
+sets the method to `POST` and takes the request path as its argument.
+The `Content-Type` header tells the server to interpret the body as JSON.
 
-// For JSON data
-let json_data = r#"{"key": "value"}"#;
-let req_body = Full::<Bytes>::from(json_data);
-let req = Request::builder()
-    .method(hyper::Method::POST)
+```rust
+# extern crate http_body_util;
+# extern crate hyper;
+# use http_body_util::Full;
+# use hyper::{body::Bytes, Request};
+# fn main() -> Result<(), Box<dyn std::error::Error>> {
+# let url = "http://httpbin.org/post".parse::<hyper::Uri>()?;
+# let authority = url.authority().unwrap().clone();
+# let body = Full::new(Bytes::from(r#"{"message":"hello"}"#));
+let req = Request::post(url.path())
     .header(hyper::header::HOST, authority.as_str())
     .header(hyper::header::CONTENT_TYPE, "application/json")
-    .body(req_body)?;
-
-// For binary data
-let binary_data = vec![0u8; 128]; // Example binary data
-let req_body = Full::<Bytes>::from(binary_data);
-let req = Request::builder()
-    .method(hyper::Method::POST)
-    .header(hyper::header::HOST, authority.as_str())
-    .header(hyper::header::CONTENT_TYPE, "application/octet-stream")
-    .body(req_body)?;
-
-
-let res = sender.send_request(req).await?;
-
-println!("Response status: {}", res.status());
+    .body(body)?;
+# assert_eq!(req.method(), hyper::Method::POST);
+# assert_eq!(req.uri(), "/post");
 # Ok(())
 # }
-# fn main() {}
 ```
+
+Send the request with `sender.send_request(req).await?` and read the
+[response body](../basic/#response-bodies) as before. Look for
+`{"message":"hello"}` in the `json` field of the response.
+
+## Sending other data
+
+The same `Full<Bytes>` body works for text and binary data. For example,
+to send plain text, use `Bytes::from("hello")` and set `Content-Type` to
+`text/plain`. For binary data, pass a `Vec<u8>` to `Bytes::from` and use
+`application/octet-stream`.
+
+## Next steps
+
+So far we've opened TCP connections ourselves. Next, see how
+[connectors and connection pools](../connectors/) can open and reuse
+connections for us.
+
+## Learn more
+
+- Build an [echo server](../../server/echo/) and point the client at
+  `http://127.0.0.1:3000/echo`. The response body should match the bytes you sent.
+- See how [`Full`][full] implements the [`Body`][body] trait.
+- For data that arrives over time, use [`StreamBody`][stream] to send a stream of frames.
+
+[full]: {{ site.http_body_util_url }}/http_body_util/struct.Full.html
+[body]: {{ site.hyper_docs_url }}/hyper/body/trait.Body.html
+[stream]: {{ site.http_body_util_url }}/http_body_util/struct.StreamBody.html
+[post]: {{ site.http_docs_url }}/http/request/struct.Request.html#method.post

@@ -2,7 +2,7 @@
 title: >-
   Contributing to Hyper
 layout: guide
-hyper_path: docs/CONTRIBUTING.md
+hyper_path: CONTRIBUTING.md
 ---
 
 You want to contribute? You're awesome!
